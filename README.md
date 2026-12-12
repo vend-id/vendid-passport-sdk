@@ -103,7 +103,7 @@ Only reads with valid check digits count; failed reads are free. The first 10 cu
 The on-device SDK (MRZ by camera, NFC chip read, Passive Authentication against the issuing state's certificate) is
 handed out with a test licence: **request access at [vend-id.com/sdk](https://vend-id.com/sdk#get-key)**.
 
-**Android is public:** `implementation("com.vendid:passport-sdk:0.1.0")` from the Maven repository
+**Android is public:** `implementation("com.vendid:passport-sdk:0.3.2")` from the Maven repository
 `https://vend-id.github.io/maven`. A complete app to copy from (code strip, chip with the state signature, face match,
 liveness; MIT): **[vend-id/vendid-android-sample](https://github.com/vend-id/vendid-android-sample)**. iOS, Flutter
 and React Native are not on CocoaPods, pub.dev or npm yet; the [roadmap](ROADMAP.md) says when.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12
+
+- Android Passport SDK **`com.vendid:passport-sdk:0.3.2`** (https://vend-id.github.io/maven): the SDK lights the scan
+  itself (torch on the back camera; full-brightness screen on the front camera and in the face step when the light is
+  poor), optional `VendIdVerify.setLowLightListener { … }` for your own hint, a read always reaches the chip step, a
+  hint when glasses reflect during the head turn. 0.3.1 (same day): switching the camera during a scan no longer
+  crashes; `VendIdVerify.INVALID_API_KEY` for a key with a space inside or a control character. Upgrading is the
+  version number; the sample app is on 0.3.2.
+
 ## 2026-12-03
 
 - The API moved to **https://api.vend-id.com** (GPU) — `https://vend-id.com/v1/*` now answers 410 `moved`. Same keys,
