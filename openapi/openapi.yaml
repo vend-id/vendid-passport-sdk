@@ -301,7 +301,7 @@ components:
             key_start:
               type: string
               maxLength: 8
-              description: The first 8 characters at most (never more than half), "?" outside printable ASCII; empty for another scheme.
+              description: The first 8 characters at most (never more than half), "?" outside printable ASCII. Shown only after Bearer, or when the value visibly starts with vid_ or Bearer; otherwise empty.
             whitespace_inside: { type: boolean }
             non_ascii: { type: boolean }
         get_key: { type: string, format: uri }

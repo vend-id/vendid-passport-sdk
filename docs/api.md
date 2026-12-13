@@ -121,7 +121,7 @@ Every 401 tells you what the API received in the `Authorization` header and what
 
 `received` describes the header without repeating it: `scheme` (`Bearer`, `Basic`, `Digest`, `Token`, `ApiKey`, `other`
 or `null`), `key_length` (characters after the scheme; a non-ASCII character sent as UTF-8 counts once per byte),
-`key_start` (the first 8 characters at most, `?` for anything outside printable ASCII, empty for another scheme),
+`key_start` (the first 8 characters at most, `?` for anything outside printable ASCII; shown only after `Bearer` or when the value visibly starts with `vid_` or `Bearer`),
 `whitespace_inside` and `non_ascii`. A valid key is 36 characters and starts with `vid_`.
 
 To check a key on its own: [`examples/python/check_key.py`](../examples/python/check_key.py).
