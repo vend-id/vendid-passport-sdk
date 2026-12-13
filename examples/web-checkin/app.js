@@ -38,6 +38,7 @@ const MESSAGES = {
   blurry: 'The MRZ is too blurry. More light, hold steady.',
   check_digits: 'Read, but the check digits do not match. Try a sharper photo.',
   missing_api_key: 'Paste your API key first.',
+  malformed_authorization: 'The API key did not arrive as one key. Paste only the key: vid_ and 32 letters and digits.',
   invalid_api_key: 'This API key is not valid. Get a new one at vend-id.com/sdk.',
   unsupported_image: 'This file is not a photo the reader can open. Use a JPEG, PNG or WebP.',
   engine_unavailable: 'The reader did not answer. Please try again.',
