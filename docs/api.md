@@ -86,13 +86,45 @@ Every error is JSON with an `error` code.
 | 422 | `blurry` | MRZ too blurry to read | `reason`, `ms` |
 | 422 | `check_digits` | Read, but the check digits do not match | `reason`, `ms` |
 | 400 | `bad_request` | No image in the request | `message` |
-| 401 | `missing_api_key` | No `Authorization: Bearer` header | `get_key` |
-| 401 | `invalid_api_key` | A key we do not know | `get_key` |
+| 401 | `missing_api_key` | No key arrived: no `Authorization` header, or `Bearer` with nothing after it | `reason`, `message`, `received`, `get_key` |
+| 401 | `malformed_authorization` | A header arrived, but not as `Bearer` + one key: another scheme, the bare key, or text with a space after `Bearer` | `reason`, `message`, `received`, `get_key` |
+| 401 | `invalid_api_key` | One key arrived, and it is not valid: wrong form, not known to us, or switched off | `reason`, `message`, `received`, `get_key` |
 | 413 | `image_too_large` | Image over 8 MB | `message` |
 | 415 | `unsupported_image` | Not a JPEG, PNG or WebP image the reader can decode. Check the file; do not retry | `message` |
 | 502 | `engine_unavailable` | The reader did not answer. Retry | `message` |
 
 Failed reads (422) are free. Only reads with valid check digits count.
+
+### A 401 says what arrived
+
+Every 401 tells you what the API received in the `Authorization` header and what to send:
+
+```json
+{
+  "error": "missing_api_key",
+  "reason": "empty_key",
+  "message": "The Authorization header arrived as \"Bearer\" with no key after it: the variable that holds your key was empty when the request was sent.",
+  "received": { "authorization_header": true, "scheme": "Bearer", "key_length": 0, "key_start": "", "whitespace_inside": false, "non_ascii": false },
+  "get_key": "https://vend-id.com/sdk#get-key"
+}
+```
+
+| `error` | `reason` | What arrived |
+|---|---|---|
+| `missing_api_key` | `no_header` | No `Authorization` header |
+| `missing_api_key` | `empty_key` | `Bearer` with no key after it: the variable holding your key was empty |
+| `malformed_authorization` | `not_bearer` | A header that does not start with `Bearer` (`Basic …`, `Token …`, or the key alone) |
+| `malformed_authorization` | `whitespace_in_key` | `Bearer` and more than the key: a space, a label or a second word |
+| `invalid_api_key` | `wrong_format` | One token that is not `vid_` + 32 letters and digits; `message` says what is off (length, a full stop, a placeholder such as `undefined`) |
+| `invalid_api_key` | `unknown_key` | A well-formed key we do not have |
+| `invalid_api_key` | `blocked_key` | A key that is switched off |
+
+`received` describes the header without repeating it: `scheme` (`Bearer`, `Basic`, `Digest`, `Token`, `ApiKey`, `other`
+or `null`), `key_length` (characters after the scheme; a non-ASCII character sent as UTF-8 counts once per byte),
+`key_start` (the first 8 characters at most, `?` for anything outside printable ASCII; shown only after `Bearer` or when the value visibly starts with `vid_` or `Bearer`),
+`whitespace_inside` and `non_ascii`. A valid key is 36 characters and starts with `vid_`.
+
+To check a key on its own: [`examples/python/check_key.py`](../examples/python/check_key.py).
 
 ## Limits
 

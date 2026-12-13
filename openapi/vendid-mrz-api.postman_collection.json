@@ -231,7 +231,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"error\": \"missing_api_key\",\n  \"get_key\": \"<uri>\"\n}",
+              "body": "{\n  \"error\": \"missing_api_key\",\n  \"reason\": \"empty_key\",\n  \"message\": \"<string>\",\n  \"received\": {\n    \"authorization_header\": true,\n    \"scheme\": \"Bearer\",\n    \"key_length\": 0,\n    \"key_start\": \"\",\n    \"whitespace_inside\": false,\n    \"non_ascii\": false\n  },\n  \"get_key\": \"<uri>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13
+
+- A 401 now says what arrived: `reason` (`no_header`, `empty_key`, `not_bearer`, `whitespace_in_key`, `wrong_format`,
+  `unknown_key`, `blocked_key`), a `message` in plain words and `received` (scheme, length and at most the first 8
+  characters of what stood where the key belongs). New `error` code **`malformed_authorization`** for a header that
+  arrived but is not `Bearer` + one key (it answered `missing_api_key` before). Which keys are accepted is unchanged.
+- `examples/python/check_key.py`: checks a key on its own and reads the specimen with it.
+
 ## 2026-12-12
 
 - Android Passport SDK **`com.vendid:passport-sdk:0.3.2`** (https://vend-id.github.io/maven): the SDK lights the scan

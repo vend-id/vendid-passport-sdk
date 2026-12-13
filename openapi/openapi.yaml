@@ -106,7 +106,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BadRequest' }
         '401':
-          description: Missing or unknown API key
+          description: No key, a malformed Authorization header, or a key that is not valid. The body says what arrived.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/KeyError' }
@@ -160,7 +160,7 @@ paths:
               schema: { $ref: '#/components/schemas/WarmupStatus' }
               example: { state: warming, eta_ms: 7000 }
         '401':
-          description: Missing or unknown API key
+          description: No key, a malformed Authorization header, or a key that is not valid. The body says what arrived.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/KeyError' }
@@ -270,10 +270,47 @@ components:
         message: The file is not a JPEG, PNG or WebP image the reader can decode. Check the file; sending it again will not help.
     KeyError:
       type: object
-      required: [error, get_key]
+      required: [error, reason, message, received, get_key]
+      description: Says what arrived in the Authorization header, without repeating it, and what to send.
       properties:
-        error: { type: string, enum: [missing_api_key, invalid_api_key] }
+        error:
+          type: string
+          enum: [missing_api_key, malformed_authorization, invalid_api_key]
+          description: |
+            missing_api_key: no key arrived · malformed_authorization: a header arrived, but not as "Bearer" + one key ·
+            invalid_api_key: one key arrived and it is not valid
+        reason:
+          type: string
+          enum: [no_header, empty_key, not_bearer, whitespace_in_key, wrong_format, unknown_key, blocked_key]
+          description: |
+            no_header, empty_key (missing_api_key) · not_bearer, whitespace_in_key (malformed_authorization) ·
+            wrong_format, unknown_key, blocked_key (invalid_api_key)
+        message: { type: string, description: What arrived and what to send, in a sentence or two. }
+        received:
+          type: object
+          required: [authorization_header, scheme, key_length, key_start, whitespace_inside, non_ascii]
+          properties:
+            authorization_header: { type: boolean }
+            scheme:
+              type: [string, 'null']
+              enum: [Bearer, Basic, Digest, Token, ApiKey, other, null]
+            key_length:
+              type: integer
+              minimum: 0
+              description: Characters after the scheme. A valid key is 36. A non-ASCII character sent as UTF-8 counts once per byte.
+            key_start:
+              type: string
+              maxLength: 8
+              description: The first 8 characters at most (never more than half), "?" outside printable ASCII. Shown only after Bearer, or when the value visibly starts with vid_ or Bearer; otherwise empty.
+            whitespace_inside: { type: boolean }
+            non_ascii: { type: boolean }
         get_key: { type: string, format: uri }
+      example:
+        error: missing_api_key
+        reason: empty_key
+        message: 'The Authorization header arrived as "Bearer" with no key after it: the variable that holds your key was empty when the request was sent.'
+        received: { authorization_header: true, scheme: Bearer, key_length: 0, key_start: '', whitespace_inside: false, non_ascii: false }
+        get_key: https://vend-id.com/sdk#get-key
     ReadFailed:
       type: object
       required: [error, reason, ms]
